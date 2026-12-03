@@ -44,7 +44,7 @@ If Karabiner-Elements is controlling the same keyboard, HanYoung's right ⌘ set
 
 1. macOS key mapping turns right ⌘ on external keyboards into F18.
 2. When the app receives F18, it changes the input source directly.
-3. The app you're typing in needs a brief moment to pick up the new input source. Keys typed in that moment are held for up to 0.02 seconds, then passed on in order.
+3. The app you're typing in needs a brief moment to pick up the new input source. Keys typed in that moment are held for up to 0.02 seconds by default, then passed on in order.
 
 **전환 테스트 및 자동 조정** (test and tune) in the menu sends real key presses to its own window, compares several methods, and saves the most accurate one.
 
