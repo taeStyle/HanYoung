@@ -16,6 +16,6 @@ fi
 rm -rf "$A"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
 cp Info.plist "$A/Contents/"
 cp build/AppIcon.icns "$A/Contents/Resources/"
-swiftc -O -target arm64-apple-macosx14.0 main.swift -o "$A/Contents/MacOS/HanYoung"
+swiftc -O -target arm64-apple-macosx14.0 Lang.swift main.swift -o "$A/Contents/MacOS/HanYoung"
 codesign --force --sign - "$A"
 echo "built $A"

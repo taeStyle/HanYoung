@@ -21,11 +21,11 @@ enum Pref: String, CaseIterable {
     case enabled, builtIn, ctrlSpace, escEnglish, terminalEnglish
     var title: String {
         switch self {
-        case .enabled: return "오른쪽 ⌘ 로 한/영 전환"
-        case .builtIn: return "맥북 내장 키보드에도 적용"
-        case .ctrlSpace: return "왼쪽 ⌃Space → F19"
-        case .escEnglish: return "Esc 누르면 영문으로"
-        case .terminalEnglish: return "터미널로 이동하면 영문으로"
+        case .enabled: return T("오른쪽 ⌘ 로 한/영 전환", "Right ⌘ switches Korean/English")
+        case .builtIn: return T("맥북 내장 키보드에도 적용", "Also on the built-in MacBook keyboard")
+        case .ctrlSpace: return T("왼쪽 ⌃Space → F19", "Left ⌃Space → F19")
+        case .escEnglish: return T("Esc 누르면 영문으로", "Esc switches to English")
+        case .terminalEnglish: return T("터미널로 이동하면 영문으로", "English when switching to Terminal")
         }
     }
     var on: Bool {
@@ -42,7 +42,7 @@ struct Method: Equatable {
     static var current = Method(system: UserDefaults.standard.bool(forKey: "system"),
                                 settleMs: UserDefaults.standard.object(forKey: "settleMs") as? Int ?? 20,
                                 fromStart: UserDefaults.standard.object(forKey: "fromStart") as? Bool ?? true)
-    var label: String { system ? "macOS \(settleMs)ms" : "직접 \(settleMs)ms\(fromStart ? " (시작부터)" : "")" }
+    var label: String { system ? "macOS \(settleMs)ms" : T("직접 \(settleMs)ms", "direct \(settleMs)ms") + (fromStart ? T(" (시작부터)", " (from start)") : "") }
     func save() {
         UserDefaults.standard.set(system, forKey: "system")
         UserDefaults.standard.set(settleMs, forKey: "settleMs")
@@ -190,7 +190,7 @@ final class SelfTest {
     private var lines: [String] = []
 
     func run(done: @escaping () -> Void) {
-        window.title = "한/영 전환 테스트 중… 키보드를 만지지 마세요"
+        window.title = T("한/영 전환 테스트 중… 키보드를 만지지 마세요", "Testing Korean/English switching… don't touch the keyboard")
         window.isReleasedWhenClosed = false
         window.contentView?.addSubview(text); window.center(); window.level = .floating
         window.makeKeyAndOrderFront(nil); window.makeFirstResponder(text)
@@ -206,7 +206,7 @@ final class SelfTest {
                 DispatchQueue.main.sync { Method.current = m }
                 var score = 0, wrong: [String] = []
                 for _ in 0..<tries {
-                    guard let result = word() else { lines.append("창이 포커스를 잃어 중단"); finish(original, korean, done); return }
+                    guard let result = word() else { lines.append(T("창이 포커스를 잃어 중단", "Stopped: the window lost focus")); finish(original, korean, done); return }
                     if result == "간ab" { score += 1 } else { wrong.append(result) }
                 }
                 lines.append("\(m.label): \(score)/\(tries) \(wrong)")
@@ -214,7 +214,7 @@ final class SelfTest {
             }
             let pick = best!.score > 0 ? best!.method : original
             pick.save()
-            lines.append("선택: \(pick.label)")
+            lines.append(T("선택: \(pick.label)", "Picked: \(pick.label)"))
             finish(pick, korean, done)
         }
     }
@@ -317,14 +317,20 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return i
         }
         if !tap.running {
-            _ = add("⚠️ 손쉬운 사용 권한 켜기…", #selector(openAccessibility))
+            _ = add(T("⚠️ 손쉬운 사용 권한 켜기…", "⚠️ Turn On Accessibility Permission…"), #selector(openAccessibility))
             menu.addItem(.separator())
         }
         for p in Pref.allCases { add(p.title, #selector(toggle), on: p.on).representedObject = p.rawValue }
         menu.addItem(.separator())
-        if tap.running { _ = add("전환 테스트 및 자동 조정 (약 1분)", #selector(selfTest)) }
-        _ = add("로그인할 때 자동 실행", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled)
-        _ = add("종료", #selector(quit))
+        if tap.running { _ = add(T("전환 테스트 및 자동 조정 (약 1분)", "Test and Tune Switching (about 1 min)"), #selector(selfTest)) }
+        _ = add(T("로그인할 때 자동 실행", "Open at Login"), #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled)
+        let langs = NSMenu()
+        for l in Lang.allCases {
+            let i = langs.addItem(withTitle: l.name, action: #selector(pickLanguage), keyEquivalent: "")
+            i.target = self; i.state = Lang.choice == l ? .on : .off; i.representedObject = l.rawValue
+        }
+        menu.addItem(withTitle: "Language / 언어", action: nil, keyEquivalent: "").submenu = langs
+        _ = add(T("종료", "Quit HanYoung"), #selector(quit))
     }
 
     @objc func toggle(_ i: NSMenuItem) {
@@ -345,6 +351,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         test?.run { [weak self] in self?.test = nil }
     }
     @objc func quit() { NSApp.terminate(nil) }
+    @objc func pickLanguage(_ i: NSMenuItem) { Lang.choice = Lang(rawValue: i.representedObject as? String ?? "") ?? .auto }
 }
 
 // 설치 스크립트용: 자동 실행 등록 / 상태 확인
@@ -357,7 +364,7 @@ func statusText() -> String {
     }
 }
 if CommandLine.arguments.contains("--register-login") {
-    do { try SMAppService.mainApp.register() } catch { print("등록 실패: \(error)") }
+    do { try SMAppService.mainApp.register() } catch { print(T("등록 실패: \(error)", "Registration failed: \(error)")) }
     print("login item:", statusText()); exit(0)
 }
 
