@@ -38,11 +38,15 @@ enum Pref: String, CaseIterable {
 struct Method: Equatable {
     var system: Bool // true: macOS 단축키가 전환, false: 앱이 직접 전환
     var settleMs: Int // 전환 직후 키를 붙잡아 둘 최대 시간
+    var fromStart = false // true: 붙잡는 시간을 전환을 시작한 때부터 잰다 (전환이 오래 걸리면 그만큼 덜 기다린다)
     static var current = Method(system: UserDefaults.standard.bool(forKey: "system"),
-                                settleMs: UserDefaults.standard.object(forKey: "settleMs") as? Int ?? 20)
+                                settleMs: UserDefaults.standard.object(forKey: "settleMs") as? Int ?? 20,
+                                fromStart: UserDefaults.standard.object(forKey: "fromStart") as? Bool ?? true)
+    var label: String { system ? "macOS \(settleMs)ms" : "직접 \(settleMs)ms\(fromStart ? " (시작부터)" : "")" }
     func save() {
         UserDefaults.standard.set(system, forKey: "system")
         UserDefaults.standard.set(settleMs, forKey: "settleMs")
+        UserDefaults.standard.set(fromStart, forKey: "fromStart")
     }
 }
 
@@ -68,8 +72,10 @@ enum Input {
 
     @discardableResult
     static func select(korean: Bool) -> Bool {
+        // macOS 의 전환 호출은 보통 6ms 쯤이지만 가끔 20~100ms 걸린다
+        let began = DispatchTime.now().uptimeNanoseconds
         guard let s = source(korean ? koreanID : englishID), TISSelectInputSource(s) == noErr else { return false }
-        lastSwitch = DispatchTime.now().uptimeNanoseconds
+        lastSwitch = Method.current.fromStart ? began : DispatchTime.now().uptimeNanoseconds
         return true
     }
 
@@ -180,6 +186,7 @@ final class SelfTest {
     private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 160), styleMask: [.titled], backing: .buffered, defer: false)
     private let text = NSTextView(frame: NSRect(x: 0, y: 0, width: 420, height: 160))
     private let previous = NSWorkspace.shared.frontmostApplication
+    private let tries = 16
     private var lines: [String] = []
 
     func run(done: @escaping () -> Void) {
@@ -192,20 +199,22 @@ final class SelfTest {
         Thread.detachNewThread { [self] in
             usleep(1_000_000)
             var best: (score: Int, method: Method)?
-            for m in [Method(system: false, settleMs: 20), Method(system: false, settleMs: 40),
-                      Method(system: true, settleMs: 20), Method(system: true, settleMs: 40), Method(system: true, settleMs: 80)] {
+            // 빠른 것부터 시험한다. 점수가 같으면 앞에 있는(더 빠른) 방식을 고른다.
+            for m in [Method(system: false, settleMs: 10, fromStart: true), Method(system: false, settleMs: 20, fromStart: true),
+                      Method(system: false, settleMs: 5), Method(system: false, settleMs: 10),
+                      Method(system: false, settleMs: 20), Method(system: true, settleMs: 40)] {
                 DispatchQueue.main.sync { Method.current = m }
                 var score = 0, wrong: [String] = []
-                for _ in 0..<12 {
+                for _ in 0..<tries {
                     guard let result = word() else { lines.append("창이 포커스를 잃어 중단"); finish(original, korean, done); return }
                     if result == "간ab" { score += 1 } else { wrong.append(result) }
                 }
-                lines.append("\(m.system ? "macOS" : "직접") \(m.settleMs)ms: \(score)/12 \(wrong)")
+                lines.append("\(m.label): \(score)/\(tries) \(wrong)")
                 if score > (best?.score ?? -1) { best = (score, m) }
             }
             let pick = best!.score > 0 ? best!.method : original
             pick.save()
-            lines.append("선택: \(pick.system ? "macOS" : "직접") \(pick.settleMs)ms")
+            lines.append("선택: \(pick.label)")
             finish(pick, korean, done)
         }
     }
@@ -313,7 +322,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         for p in Pref.allCases { add(p.title, #selector(toggle), on: p.on).representedObject = p.rawValue }
         menu.addItem(.separator())
-        if tap.running { _ = add("전환 테스트 및 자동 조정 (약 40초)", #selector(selfTest)) }
+        if tap.running { _ = add("전환 테스트 및 자동 조정 (약 1분)", #selector(selfTest)) }
         _ = add("로그인할 때 자동 실행", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled)
         _ = add("종료", #selector(quit))
     }
