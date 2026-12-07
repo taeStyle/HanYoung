@@ -73,6 +73,10 @@ Copy `build/HanYoung.app` to your Applications folder. A new build doesn't keep 
 - **The menu bar shows `한!` or `A!`:** The permission isn't active. Remove HanYoung from the permission list and add it again.
 - **The first letter comes out in the previous language:** Run **Test and Tune Switching** from the menu.
 
+## License
+
+[MIT](LICENSE)
+
 ---
 
 Built with [Claude Code](https://claude.com/claude-code).
