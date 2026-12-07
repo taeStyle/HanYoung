@@ -2,6 +2,8 @@
 
 **English** | [한국어](README.ko.md)
 
+**Website:** [itchworks.net/en/hanyoung](https://itchworks.net/en/hanyoung)
+
 A macOS menu bar app that switches between Korean and English quickly with the right Command (⌘) key.
 
 ## Why I made it

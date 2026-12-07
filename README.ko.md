@@ -2,6 +2,8 @@
 
 [English](README.md) | **한국어**
 
+**소개 페이지:** [itchworks.net/hanyoung](https://itchworks.net/hanyoung)
+
 오른쪽 커맨드(⌘) 키로 한/영을 빠르게 전환하는 macOS 메뉴 막대 앱입니다.
 
 ## 왜 만들었나
