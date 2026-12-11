@@ -374,6 +374,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let hid = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
 
     func applicationDidFinishLaunching(_: Notification) {
+        Updates.start()
         UserDefaults.standard.register(defaults: [Pref.enabled.rawValue: true, Pref.hangulKey.rawValue: true, Pref.ctrlSpace.rawValue: true])
         let menu = NSMenu(); menu.delegate = self; item.menu = menu
         updateTitle()
@@ -447,6 +448,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             i.target = self; i.state = Lang.choice == l ? .on : .off; i.representedObject = l.rawValue
         }
         menu.addItem(withTitle: "Language / 언어", action: nil, keyEquivalent: "").submenu = langs
+        menu.addItem(Updates.menuItem())
         _ = add(T("종료", "Quit HanYoung"), #selector(quit))
     }
 

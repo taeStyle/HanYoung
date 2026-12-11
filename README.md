@@ -40,7 +40,7 @@ The menu follows your Mac's language: Korean on a Korean Mac, English everywhere
 
 You need an Apple Silicon Mac with macOS 14 or later. So far it has only been tested on macOS 27. You need one Korean and one English input source. HanYoung remembers the ones you use (for example 3-Set Korean or U.S.) and switches between them. Until you pick others, it uses **ABC** and **2-Set Korean**.
 
-1. Download the zip file from [Releases](https://github.com/taeStyle/HanYoung/releases/latest), unzip it, and move `HanYoung.app` to your Applications folder.
+1. Download the DMG file from [Releases](https://github.com/taeStyle/HanYoung/releases/latest), open it, and drag `HanYoung.app` to the Applications folder. From then on the app tells you when a new version is out and can update itself.
 2. Open the app. It isn't signed with an Apple certificate, so macOS may block it. If it does, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 3. On the same page, open **Accessibility** (the name may differ between macOS versions) and turn on HanYoung. It's ready when the `!` disappears from the menu bar.
 4. Turn on **Open at Login** in the HanYoung menu.

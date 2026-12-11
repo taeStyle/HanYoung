@@ -2,6 +2,8 @@
 # build/HanYoung.app 을 만든다. 설치는 /Applications 로 복사하면 된다.
 set -e
 cd "${0:A:h}"
+source ./sign.sh
+fetch_sparkle
 A=build/HanYoung.app
 mkdir -p build
 # 앱 아이콘: icon/AppIcon.png(1024px, Figma 에서 내보낸 것)로 여러 크기를 만들어 icns 로 묶는다
@@ -16,6 +18,6 @@ fi
 rm -rf "$A"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
 cp Info.plist "$A/Contents/"
 cp build/AppIcon.icns "$A/Contents/Resources/"
-swiftc -O -target arm64-apple-macosx14.0 Lang.swift main.swift -o "$A/Contents/MacOS/HanYoung"
-codesign --force --sign - "$A"
+swiftc -O -target arm64-apple-macosx14.0 Lang.swift Updates.swift main.swift $SPARKLE_FLAGS -o "$A/Contents/MacOS/HanYoung"
+embed_and_sign "$A"
 echo "built $A"
