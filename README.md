@@ -58,7 +58,7 @@ If Karabiner-Elements is controlling the same keyboard, HanYoung's right ⌘ set
 
 ## Privacy
 
-The app receives key events so it can handle the language key. It doesn't store or send what you type, and it has no network features.
+The app receives key events so it can handle the language key. It doesn't store or send what you type, and it uses the internet only to check for new versions.
 
 ## Build it yourself
 
